@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WALKER MÍDIA - Controle</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f5f8;color:#202938;padding:15px;max-width:650px;margin:auto}
+header{text-align:center;padding:20px 5px}
+header h1{margin:0;color:#174ea6;font-size:25px}
+header p{color:#718096;margin-top:7px}
+.card{background:white;padding:18px;border-radius:13px;margin-bottom:15px;box-shadow:0 2px 9px #0000000d}
+h2{font-size:17px;margin:0 0 14px}
+input,select{width:100%;padding:13px;border:1px solid #dce1e8;border-radius:8px;margin-bottom:10px;font-size:15px;background:white}
+button{border:0;border-radius:8px;padding:13px;width:100%;font-size:15px;font-weight:bold;background:#174ea6;color:white;margin-bottom:9px;cursor:pointer}
+button:active{opacity:.8}
+.verde{background:#258451}
+.laranja{background:#df852d}
+.cinza{background:#64748b}
+.total{text-align:center;font-size:30px;font-weight:bold;color:#258451;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{margin:0;font-size:13px;min-height:55px}
+.pasta{background:#edf3fc;color:#174ea6}
+.item{border-bottom:1px solid #e7eaf0;padding:13px 0}
+.item:last-child{border:0}
+.valor{font-size:18px;font-weight:bold;color:#258451}
+.data{font-size:12px;color:#718096;margin-top:6px}
+.tipo{font-size:12px;background:#edf3fc;color:#174ea6;padding:5px 8px;border-radius:15px;display:inline-block;margin-bottom:7px}
+.foto{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:10px;background:#f1f1f1}
+.baixar{display:inline-block;background:#174ea6;color:white;padding:9px 14px;border-radius:6px;text-decoration:none;margin-top:9px;font-size:13px}
+.mensagem{padding:12px;border-radius:8px;background:#edf3fc;margin:10px 0;font-size:14px;display:none}
+#sistema{display:none}
+#previewImagem{max-width:100%;max-height:220px;display:none;margin:10px auto;border-radius:8px}
+.pequeno{font-size:12px;color:#718096}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>WALKER MÍDIA</h1>
+<p>Controle de comprovantes e movimentações</p>
+</header>
+
+<!-- LOGIN -->
+<div class="card" id="login">
+<h2>🔐 Acessar sistema</h2>
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="senha" type="password" placeholder="Sua senha">
+<button onclick="entrar()">ENTRAR</button>
+<button class="verde" onclick="criarConta()">CRIAR CONTA</button>
+<div id="msgLogin" class="mensagem"></div>
+</div>
+
+<div id="sistema">
+
+<!-- TOTAL -->
+<div class="card">
+<h2>💰 TOTAL GERAL</h2>
+<div class="total" id="total">R$ 0,00</div>
+<p class="pequeno" style="text-align:center">Soma de todos os lançamentos</p>
+</div>
+
+<!-- MENU -->
+<div class="card">
+<h2>📂 MINHAS PASTAS</h2>
+<div class="grid">
+<button class="pasta" onclick="filtrar('todos')">📁 Todos</button>
+<button class="pasta" onclick="filtrar('Deposito')">📁 Depósitos</button>
+<button class="pasta" onclick="filtrar('PIX recebido')">📁 PIX recebidos</button>
+<button class="pasta" onclick="filtrar('PIX enviado')">📁 PIX enviados</button>
+<button class="pasta" onclick="filtrar('Outro')">📁 Outros</button>
+<button class="pasta" onclick="baixarLista()">⬇️ Exportar lista</button>
+</div>
+</div>
+
+<!-- ENVIAR -->
+<div class="card">
+<h2>📸 ENVIAR COMPROVANTE</h2>
+
+<input type="file" id="arquivoFoto" accept="image/*">
+<img id="previewImagem" alt="Prévia da imagem">
+
+<button class="laranja" onclick="lerComprovante()">🔍 LER VALOR DA FOTO</button>
+
+<input id="valor" type="text" placeholder="Valor: 150,90">
+<input id="descricao" type="text" placeholder="Descrição do comprovante">
+
+<select id="tipo">
+<option value="PIX recebido">PIX recebido</option>
+<option value="PIX enviado">PIX enviado</option>
+<option value="Deposito">Depósito</option>
+<option value="Outro">Outro comprovante</option>
+</select>
+
+<button class="verde" onclick="salvar()">💾 SALVAR COMPROVANTE</button>
+<div id="msgAviso" class="mensagem"></div>
+</div>
+
+<!-- DEPÓSITO -->
+<div class="card">
+<h2>🏦 CADASTRAR DEPÓSITO</h2>
+<input id="valorDeposito" placeholder="Valor do depósito">
+<input id="descricaoDeposito" placeholder="Descrição do depósito">
+<button class="verde" onclick="salvarDeposito()">+ CADASTRAR DEPÓSITO</button>
+</div>
+
+<!-- BUSCA -->
+<div class="card">
+<h2>🔎 BUSCAR COMPROVANTES</h2>
+<input id="busca" placeholder="Buscar por descrição ou valor">
+<button onclick="buscar()">BUSCAR AGORA</button>
+<button class="cinza" onclick="filtrar('todos')">MOSTRAR TODOS</button>
+</div>
+
+<!-- LISTA -->
+<div class="card">
+<h2 id="tituloLista">📋 TODOS OS COMPROVANTES</h2>
+<div id="quantidade" class="pequeno"></div>
+<div id="lista"></div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
